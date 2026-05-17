@@ -11,7 +11,7 @@ function Hero() {
 
   return (
     <div className='flex flex-col items-center justify-center mt-28 space-y-4'>
-        <h2 className='font-bold text-5xl'>From Idea to <span className='text-primary'>Presenstation</span> in One Click ⚡</h2>
+        <h2 className='font-bold text-5xl'>From Idea to <span className='text-primary'>Presentation</span> in One Click ⚡</h2>
         <p className='text-xl text-gray-500 max-w-2xl text-center'>Generate sleek, editable PPT decks in minutes. AI handles slide design, formatting, and visual content so you can focus on your message, impress your audience, and work smarter, not harder.</p>
         <div className='flex gap-5 mt-10'>
             <Button variant={'outline'} size={'lg'}>Watch Video <Play /></Button>
