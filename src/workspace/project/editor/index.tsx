@@ -187,57 +187,52 @@ function Editor() {
     }, [projectDetail]);
 
     const GenerateSlides = async () => {
+    
+      const prompt = SLIDER_PROMPT
+          .replace(
+              '{DESIGN_STYLE}',
+              projectDetail?.designStyle?.designGuide ?? ''
+          )
+          .replace(
+              '{COLOR_CODE}',
+              JSON.stringify(projectDetail?.designStyle?.colors)
+          )
+          .replace(
+              '{METADATA}',
+              JSON.stringify(projectDetail?.outline[0])
+          );
 
-    if (!projectDetail?.outline) return;
+      try {
 
-    try {
+          setLoading(true);
 
-        setLoading(true);
+          const result = await GeminiAiModel.generateContent(prompt);
 
-        const generatedSlides = [];
+          const response = result.response;
 
-        for (const item of projectDetail.outline) {
+          const text = response.text();
 
-            const prompt = SLIDER_PROMPT
-                .replace(
-                    '{DESIGN_STYLE}',
-                    projectDetail?.designStyle?.designGuide ?? ''
-                )
-                .replace(
-                    '{COLORS_CODE}',
-                    JSON.stringify(projectDetail?.designStyle?.colors)
-                )
-                .replace(
-                    '{METADATA}',
-                    JSON.stringify(item)
-                );
+          console.log(text);
 
-            const result = await GeminiAiModel.generateContent(prompt);
+          const finalText = text
+              .replace('```html', '')
+              .replace('```', '');
 
-            const response = result.response;
+          setSliders([
+              {
+                  code: finalText
+              }
+          ]);
 
-            const text = response.text();
+      } catch (error) {
 
-            const finalText = text
-                .replace('```html', '')
-                .replace('```', '');
+          console.log("AI Error:", error);
 
-            generatedSlides.push({
-                code: finalText
-            });
-        }
+      } finally {
 
-        setSliders(generatedSlides);
+          setLoading(false);
 
-        } catch (error) {
-
-            console.log("AI Error:", error);
-
-        } finally {
-
-            setLoading(false);
-
-        }
+      }
     };
 
     const updateSlideCode = (
