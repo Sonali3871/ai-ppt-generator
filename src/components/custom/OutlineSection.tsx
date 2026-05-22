@@ -31,8 +31,8 @@ function OutlineSection({loading, outline, handleUpdateOutline }:Props) {
                     <div className='flex gap-6 items-center'>
                     <h2 className='font-bold p-5 bg-gray-200 rounded-xl'>{index + 1}</h2>
                     <div>
-                        <h2 className='font-bold text-lg'>{item.slidePoint}</h2>
-                        <p className='text-gray-500'>{item.outline}</p>
+                        <h2 className='font-bold text-lg'>{item.title}</h2>
+                        <p className='text-gray-500'>{item.content}</p>
                     </div>
                 </div>
                 <EditOutlineDialog outlineData={item} onUpdate={handleUpdateOutline}>

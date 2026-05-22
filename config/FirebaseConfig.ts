@@ -22,6 +22,8 @@ export const firebaseDb = getFirestore(app, "(default)");
 // Initialize the Gemini Developer API backend service
 const ai = getAI(app, { backend: new GoogleAIBackend() });
 
+
+
 // Create a GenerativeModel instance
 export const GeminiAiModel = getGenerativeModel(ai, {
   model: "gemini-2.5-flash",

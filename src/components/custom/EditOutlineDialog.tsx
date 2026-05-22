@@ -36,14 +36,14 @@ function EditOutlineDialog({ children, outlineData, onUpdate }:any) {
                         <div>
                             <label>Slider Title</label>
                             <Input placeholder='Slider title' 
-                                value={localData.slidePoint} 
-                                onChange={(event)=>handleChange('slidePoint',event.target.value)}
+                                value={localData.title} 
+                                onChange={(event)=>handleChange('title',event.target.value)}
                                 />
                             <div className='mt-3'>
                                 <label className='mt-4'>Outline</label>
                                 <Textarea placeholder='Outline'
-                                value={localData.outline}
-                                onChange={(event)=>handleChange('outline',event.target.value)} 
+                                value={localData.content}
+                                onChange={(event)=>handleChange('content',event.target.value)} 
                                 />
                             </div>
                         </div>

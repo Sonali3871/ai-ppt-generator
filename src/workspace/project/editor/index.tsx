@@ -51,15 +51,21 @@ Also do not add any overlay. Avoid this :
 to-br from-primary to-secondary opacity-20">
 </div>
 
-Just provide body content for 1 slider. Make
-sure all content, including images, stays
+Return ONLY inner HTML inside the slide div.
+Do NOT include:
+<html>
+<head>
+<body>
+</body>
+</html>
+ Make sure all content, including images, stays
 within the main slide div and preserves the
 16:9 ratio.`
 
 const DUMMY_SLIDER = `
-<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+<div class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
   
-  <!-- Main Slide Container: 16:9 Aspect Ratio -->
+  <!-- Main Slide Container -->
   <div class="relative w-full max-w-screen-xl aspect-[16/9] bg-white text-[#1C1C1C] font-sans shadow-lg rounded-lg overflow-hidden">
     
     <!-- Background Image -->
@@ -67,26 +73,23 @@ const DUMMY_SLIDER = `
       class="absolute inset-0 bg-cover bg-center"
       style="background-image: url('https://ik.imagekit.io/ikmedia/ik-genimg-prompt-abstract-ai-impact-network-illustration/ai-impact-welcome-slide.jpg');"
     >
-      <!-- Soft Gradient Overlay -->
       <div class="absolute inset-0 bg-gradient-to-br from-white/90 to-[#EDEDED]/80"></div>
     </div>
 
-    <!-- Content Layer -->
+    <!-- Content -->
     <div class="relative z-10 flex flex-col justify-between p-16 h-full">
 
-      <!-- Main Content -->
+      <!-- Main -->
       <div class="flex-grow flex items-center justify-center text-center">
 
         <div>
 
-          <!-- Title -->
           <h1 class="text-6xl font-extrabold mb-4 leading-tight text-[#1C1C1C]">
             Welcome: Understanding the Impact of Artificial Intelligence
           </h1>
 
-          <!-- Description -->
           <p class="text-3xl text-[#AAAAAA] mt-8 max-w-4xl mx-auto">
-            This introductory slide welcomes the audience and introduces the core theme of how AI is transforming modern industries. It sets a professional tone and establishes the primary objective of the presentation.
+            This introductory slide welcomes the audience and introduces the core theme of how AI is transforming modern industries.
           </p>
 
         </div>
@@ -98,7 +101,6 @@ const DUMMY_SLIDER = `
 
         <div class="flex items-center space-x-3">
 
-          <!-- Lucide SVG Icon -->
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="30"
@@ -122,7 +124,6 @@ const DUMMY_SLIDER = `
 
         </div>
 
-        <!-- Slide Number -->
         <span class="font-semibold text-[#1C1C1C]">
           Slide 1
         </span>
@@ -133,8 +134,8 @@ const DUMMY_SLIDER = `
 
   </div>
 
-</body>
-`;
+</div>
+`
 
 function Editor() {
 
@@ -194,7 +195,7 @@ function Editor() {
               projectDetail?.designStyle?.designGuide ?? ''
           )
           .replace(
-              '{COLOR_CODE}',
+              '{COLORS_CODE}',
               JSON.stringify(projectDetail?.designStyle?.colors)
           )
           .replace(
@@ -204,36 +205,45 @@ function Editor() {
 
       try {
 
-          setLoading(true);
+            console.log("CALLING GEMINI");
 
-          const result = await GeminiAiModel.generateContent(prompt);
+            const result = await GeminiAiModel.generateContent(prompt);
 
-          const response = result.response;
+            console.log("RESULT:", result);
 
-          const text = response.text();
+            const response = result.response;
 
-          console.log(text);
+            console.log("RESPONSE:", response);
 
-          const finalText = text
-              .replace('```html', '')
-              .replace('```', '');
+            const text = await response.text();
 
-          setSliders([
-              {
-                  code: finalText
-              }
-          ]);
+            console.log("RAW TEXT:", text);
 
-      } catch (error) {
+            const finalText = text
+                .replace(/```html/g, '')
+                .replace(/```/g, '')
+                .replace(/<html[^>]*>/gi, '')
+                .replace(/<\/html>/gi, '')
+                .replace(/<head[^>]*>[\s\S]*?<\/head>/gi, '')
+                .replace(/<body[^>]*>/gi, '')
+                .replace(/<\/body>/gi, '')
+                .trim();
 
-          console.log("AI Error:", error);
+            console.log("FINAL HTML:", finalText);
 
-      } finally {
+            setSliders([
+                {
+                    code: finalText
+                }
+            ]);
 
-          setLoading(false);
+            console.log("SLIDER UPDATED");
 
-      }
-    };
+        } catch (error) {
+
+            console.log("GEMINI ERROR:", error);
+
+        }};
 
     const updateSlideCode = (
         updatedCode: string,

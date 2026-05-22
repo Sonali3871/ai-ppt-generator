@@ -11,17 +11,38 @@ import CreditLimitDialog from '@/components/custom/CreditLimitDialog';
 import { useAuth } from '@clerk/react';
 
 const OUTLINE_PROMPT = `
-Generate a PowerPoint slide outline for the topic (userInput}". Create {noOfSliders} slides in total. Each slide should include a topic name and a 2-line descriptive outline that clearly explains what content the slide will cover.
-Include the following structure:
-The first slide should be a Welcome screen.
-The second slide should be an Agenda screen.
-The final slide should be a Thank You screen.
-Return the response only in JSON format, following this schema:
+Generate a professional PowerPoint presentation outline for the topic "{userInput}".
+
+Create exactly {noOfSliders} slides.
+
+For each slide return:
+- slideNo
+- title
+- content
+
+IMPORTANT:
+- content must contain REAL educational presentation text
+- Do NOT write instructions
+- Do NOT write phrases like:
+  "Introduction to..."
+  "Overview of..."
+  "Explanation of..."
+- Write actual informative content as it would appear in a presentation
+
+Example GOOD content:
+"Climate change refers to long-term shifts in temperature and weather patterns. Human activities such as burning fossil fuels are the major cause."
+
+Example BAD content:
+"Introduction to climate change and its importance."
+
+Return ONLY valid JSON array.
+
+Example:
 [
   {
-    "slideNo": "",
-    "slidePoint": "",
-    "outline": ""
+    "slideNo": 1,
+    "title": "What is Climate Change?",
+    "content": "Climate change refers to long-term changes in Earth's temperature and weather patterns caused mainly by human activities."
   }
 ]`
 
@@ -29,38 +50,38 @@ const DUMMY_OUTLINE =
 [
   {
     "slideNo": "1",
-    "slidePoint": "Welcome to the Presentation on Artificial Intelligence",
-    "outline": "This opening slide welcomes the audience and introduces the primary subject of Artificial Intelligence. It establishes the professional tone for the session and identifies the speaker."
+    "title": "Welcome to the Presentation on Artificial Intelligence",
+    "content": "This opening slide welcomes the audience and introduces the primary subject of Artificial Intelligence. It establishes the professional tone for the session and identifies the speaker."
   },
   {
     "slideNo": "2",
-    "slidePoint": "Agenda",
-    "outline": "This slide provides a comprehensive roadmap of the presentation topics, including AI fundamentals, applications, and ethical concerns. It ensures the audience knows what to expect throughout the session."
+    "title": "Agenda",
+    "content": "This slide provides a comprehensive roadmap of the presentation topics, including AI fundamentals, applications, and ethical concerns. It ensures the audience knows what to expect throughout the session."
   },
   {
     "slideNo": "3",
-    "slidePoint": "Introduction to Artificial Intelligence",
-    "outline": "This slide defines what AI is and provides a brief history of its evolution from conceptual theory to modern reality. It clarifies the distinction between Narrow AI and General AI for foundational understanding."
+    "title": "Introduction to Artificial Intelligence",
+    "content": "This slide defines what AI is and provides a brief history of its evolution from conceptual theory to modern reality. It clarifies the distinction between Narrow AI and General AI for foundational understanding."
   },
   {
     "slideNo": "4",
-    "slidePoint": "Core Technologies and Machine Learning",
-    "outline": "This section dives into the technical drivers of AI, focusing on machine learning, deep learning, and neural networks. It explains how these technologies allow systems to learn from data patterns without explicit programming."
+    "title": "Core Technologies and Machine Learning",
+    "content": "This section dives into the technical drivers of AI, focusing on machine learning, deep learning, and neural networks. It explains how these technologies allow systems to learn from data patterns without explicit programming."
   },
   {
     "slideNo": "5",
-    "slidePoint": "Real-World Applications and Use Cases",
-    "outline": "This slide highlights the practical impact of AI across various industries such as healthcare, finance, and autonomous transportation. It showcases how AI is currently solving complex problems and improving efficiency."
+    "title": "Real-World Applications and Use Cases",
+    "content": "This slide highlights the practical impact of AI across various industries such as healthcare, finance, and autonomous transportation. It showcases how AI is currently solving complex problems and improving efficiency."
   },
   {
     "slideNo": "6",
-    "slidePoint": "Ethical Considerations and Future Trends",
-    "outline": "This slide addresses critical issues like algorithmic bias, data privacy, and the impact of AI on the workforce. It also explores emerging trends and the potential long-term trajectory of intelligent systems."
+    "title": "Ethical Considerations and Future Trends",
+    "content": "This slide addresses critical issues like algorithmic bias, data privacy, and the impact of AI on the workforce. It also explores emerging trends and the potential long-term trajectory of intelligent systems."
   },
   {
     "slideNo": "7",
-    "slidePoint": "Thank You",
-    "outline": "The final slide expresses gratitude to the audience for their time and attention. It includes contact details and opens the floor for a question-and-answer session to conclude the presentation."
+    "title": "Thank You",
+    "content": "The final slide expresses gratitude to the audience for their time and attention. It includes contact details and opens the floor for a question-and-answer session to conclude the presentation."
   }
 ]
 
@@ -77,8 +98,8 @@ export type Project={
 
 export type Outline={
   slideNo: string,
-  slidePoint: string,
-  outline: string
+  title: string,
+  content: string
 }
 
 // export type DesignStyle = {
@@ -131,7 +152,10 @@ function Outline() {
     const response = result.response;
     const text = response.text();
     console.log(text);
-    const rawJson = text.replace('```json','').replace('```','');
+    const rawJson = text
+      .replace(/```json/g, '')
+      .replace(/```/g, '')
+      .trim();
     const JSONData = JSON.parse(rawJson);
     setOutline(JSONData);
     setLoading(false);
@@ -178,7 +202,7 @@ function Outline() {
     setUpdateDbLoading(false);
 
     //Navigate to slider Editor
-    
+    navigate(`/workspace/project/${projectId}/editor`);
   }
 
   return (
